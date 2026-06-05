@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ bil.merke }} {{ bil.modell }} – DriveNord</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav>
+    <a href="/" class="logo">Drive<span>Nord</span></a>
+    <div>
+        <a href="/">Biler</a>
+        <a href="/mine">Mine bookinger</a>
+        <a href="/admin" class="btn-liten">Admin</a>
+    </div>
+</nav>
+
+<div class="detalj">
+    <div class="detalj-venstre">
+        {% if bil.bilde_url %}
+        <img src="{{ bil.bilde_url }}" alt="{{ bil.merke }}">
+        {% endif %}
+        <a href="/" class="tilbake">← Tilbake</a>
+    </div>
+
+    <div class="detalj-hoyre">
+        <span class="badge">{{ bil.type }}</span>
+        <h1>{{ bil.merke }} {{ bil.modell }}</h1>
+        <p class="meta">{{ bil.aar }} · {{ bil.drivstoff }} · {{ bil.seter }} seter</p>
+        <p style="margin:1rem 0;opacity:.8">{{ bil.beskrivelse }}</p>
+        <div class="stor-pris">{{ bil.dagspris|int }} kr <small>/ dag</small></div>
+
+        <div class="skjema-boks">
+            <h2>Book denne bilen</h2>
+            <form id="form">
+                <input type="hidden" name="bil_id" value="{{ bil.id }}">
+                <div class="to-kolonne">
+                    <div class="felt">
+                        <label>Hentedato</label>
+                        <input type="date" name="start_dato" required>
+                    </div>
+                    <div class="felt">
+                        <label>Leveringsdato</label>
+                        <input type="date" name="slutt_dato" required>
+                    </div>
+                </div>
+                <div id="estimat" style="display:none" class="estimat"></div>
+                <div class="felt"><label>Fullt navn</label><input type="text" name="navn" placeholder="Ola Nordmann" required></div>
+                <div class="felt"><label>E-post</label><input type="email" name="epost" placeholder="ola@epost.no" required></div>
+                <div class="felt"><label>Telefon</label><input type="tel" name="telefon" placeholder="900 00 000" required></div>
+                <button type="submit" class="btn" style="width:100%;margin-top:.5rem">Bekreft booking →</button>
+            </form>
+            <div id="melding"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Suksess-modal -->
+<div id="modal" style="display:none" class="modal-overlay">
+    <div class="modal">
+        <div style="font-size:3rem">✅</div>
+        <h2>Booking bekreftet!</h2>
+        <div id="modal-info"></div>
+        <a href="/" class="btn">Tilbake til forsiden</a>
+    </div>
+</div>
+
+<script>
+const pris = {{ bil.dagspris|default(0)|int }};
+const s = document.querySelector('[name=start_dato]');
+const e = document.querySelector('[name=slutt_dato]');
+const idag = new Date().toISOString().split('T')[0];
+s.min = idag;
+
+function oppdaterPris() {
+    if (!s.value || !e.value) return;
+    const dager = (new Date(e.value) - new Date(s.value)) / 86400000;
+    if (dager > 0) {
+        document.getElementById('estimat').style.display = 'block';
+        document.getElementById('estimat').innerHTML = `<strong>${dager} dager × ${pris.toFixed(0)} kr = ${(dager*pris).toFixed(0)} kr</strong>`;
+    }
+}
+s.addEventListener('change', () => { e.min = s.value; oppdaterPris(); });
+e.addEventListener('change', oppdaterPris);
+
+document.getElementById('form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const btn = ev.target.querySelector('button');
+    btn.textContent = 'Sender...';
+    btn.disabled = true;
+    const res = await fetch('/book', {method:'POST', body: new FormData(ev.target)});
+    const data = await res.json();
+    if (data.ok) {
+        document.getElementById('modal-info').innerHTML = `<p>Booking #${data.booking_id} · ${data.dager} dager · <strong>${data.pris.toFixed(0)} kr</strong></p>`;
+        document.getElementById('modal').style.display = 'flex';
+    } else {
+        document.getElementById('melding').innerHTML = `<p class="feil">❌ ${data.melding}</p>`;
+    }
+    btn.textContent = 'Bekreft booking →';
+    btn.disabled = false;
+});
+</script>
+</body>
+</html>

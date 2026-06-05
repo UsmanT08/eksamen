@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveNord – Bilutleie</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/Style.css">
+</head>
+<body>
+
+<nav>
+    <a href="/" class="logo">Drive<span>Nord</span></a>
+    <div>
+        <a href="/">Biler</a>
+        <a href="/mine-bookinger">Mine bookinger</a>
+        <a href="/admin" class="btn-liten">Admin</a>
+    </div>
+</nav>
+
+<header>
+    <p class="tag">Norges beste bilutleie</p>
+    <h1>Lei drømmebilen<br><span>i dag.</span></h1>
+    <p class="sub">Premium biler. Enkel booking. Alltid tilgjengelig.</p>
+    <a href="#biler" class="btn">Se alle biler ↓</a>
+    <div class="stats">
+        <div><strong>{{ biler|length }}+</strong><span>Biler</span></div>
+        <div><strong>24/7</strong><span>Support</span></div>
+        <div><strong>100%</strong><span>Trygt</span></div>
+    </div>
+</header>
+
+<section id="biler">
+    <div class="container">
+        <h2>Tilgjengelige biler</h2>
+        <div class="grid">
+            {% for b in biler %}
+            <div class="kort">
+                {% if b.bilde_url %}
+                <img src="{{ b.bilde_url }}" alt="{{ b.merke }}">
+                {% endif %}
+                <span class="badge">{{ b.type }}</span>
+                <div class="info">
+                    <div class="rad">
+                        <div>
+                            <h3>{{ b.merke }} {{ b.modell }}</h3>
+                            <p class="meta">{{ b.aar }} · {{ b.drivstoff }} · {{ b.seter }} seter</p>
+                        </div>
+                        <div class="pris"><strong>{{ b.dagspris|int }} kr</strong><span>/dag</span></div>
+                    </div>
+                    <p class="besk">{{ b.beskrivelse[:80] }}...</p>
+                    <a href="/bil/{{ b.id }}" class="btn">Book nå →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p class="logo">Drive<span>Nord</span></p>
+    <p>© 2024 DriveNord AS · post@drivenord.no</p>
+</footer>
+
+<script>
+document.querySelector('a[href="#biler"]').addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('biler').scrollIntoView({behavior:'smooth'});
+});
+</script>
+</body>
+</html>

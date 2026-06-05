@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin – DriveNord</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/Style.css">
+</head>
+<body class="mork">
+
+<nav style="background:#111;border-color:#222">
+    <a href="/" class="logo">Drive<span>Nord</span></a>
+    <div>
+        <a href="/" style="color:#aaa">Nettside</a>
+        <a href="/admin/logout" class="btn-liten">Logg ut</a>
+    </div>
+</nav>
+
+<div class="container" style="padding-top:6rem">
+    <h1 style="color:white">Admin</h1>
+    <div style="display:flex;gap:1rem;margin-bottom:2rem">
+        <div class="stat-boks"><strong>{{ antall }}</strong><span>Aktive bookinger</span></div>
+        <div class="stat-boks rod"><strong>{{ inntekt }} kr</strong><span>Total inntekt</span></div>
+    </div>
+    <h2 style="color:white;margin-bottom:1rem">Siste bookinger</h2>
+    <div style="overflow-x:auto">
+        <table>
+            <thead>
+                <tr><th>#</th><th>Bil</th><th>Kunde</th><th>E-post</th><th>Datoer</th><th>Pris</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for b in bookinger %}
+                <tr>
+                    <td>{{ b.id }}</td>
+                    <td>{{ b.merke }} {{ b.modell }}</td>
+                    <td>{{ b.navn }}</td>
+                    <td>{{ b.epost }}</td>
+                    <td>{{ b.start_dato }} → {{ b.slutt_dato }}</td>
+                    <td>{{ b.totalpris|int }} kr</td>
+                    <td><span class="badge-status {{ b.status }}">{{ b.status }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

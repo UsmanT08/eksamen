@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mine bookinger – DriveNord</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/Style.css">
+</head>
+<body>
+
+<nav>
+    <a href="/" class="logo">Drive<span>Nord</span></a>
+    <div>
+        <a href="/">Biler</a>
+        <a href="/mine-bookinger">Mine bookinger</a>
+        <a href="/admin" class="btn-liten">Admin</a>
+    </div>
+</nav>
+
+<div class="container" style="padding-top:6rem">
+    <h1>Mine bookinger</h1>
+    <div class="sok">
+        <input type="email" id="epost" placeholder="Skriv inn din e-post">
+        <button class="btn" onclick="hent()">Søk →</button>
+    </div>
+    <div id="liste"></div>
+</div>
+
+<script>
+async function hent() {
+    const epost = document.getElementById('epost').value;
+    if (!epost) return;
+    document.getElementById('liste').innerHTML = '<p>Laster...</p>';
+    const res = await fetch('/api/mine?epost=' + encodeURIComponent(epost));
+    const data = await res.json();
+    if (!data.length) {
+        document.getElementById('liste').innerHTML = '<p>Ingen bookinger funnet.</p>';
+        return;
+    }
+    document.getElementById('liste').innerHTML = data.map(b => `
+        <div class="booking-rad ${b.status === 'kansellert' ? 'kansellert' : ''}">
+            <div>
+                <h3>${b.merke} ${b.modell}</h3>
+                <p>📅 ${b.start_dato} → ${b.slutt_dato} · ${b.antall_dager} dager</p>
+                <p><strong>${b.totalpris.toFixed(0)} kr</strong> · Booking #${b.id}</p>
+            </div>
+            <span class="badge-status ${b.status}">${b.status}</span>
+            ${new Date(b.start_dato) > new Date() && b.status === 'bekreftet'
+                ? `<button class="btn-kansell" onclick="kanseller(${b.id}, '${epost}')">Kanseller</button>` : ''}
+        </div>
+    `).join('');
+}
+
+async function kanseller(id, epost) {
+    if (!confirm('Kansellere denne bookingen?')) return;
+    const res = await fetch('/api/kanseller/' + id, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({epost})
+    });
+    const data = await res.json();
+    if (data.ok) hent(); else alert('Kunne ikke kansellere.');
+}
+
+document.getElementById('epost').addEventListener('keypress', e => {
+    if (e.key === 'Enter') hent();
+});
+</script>
+</body>
+</html>

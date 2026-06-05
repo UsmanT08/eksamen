@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login – DriveNord</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/Style.css">
+</head>
+<body class="mork" style="display:flex;align-items:center;justify-content:center;min-height:100vh">
+<div class="login-boks">
+    <p class="logo" style="font-size:2rem;margin-bottom:.5rem">Drive<span>Nord</span></p>
+    <h2>Admin-innlogging</h2>
+    {% if feil %}<p class="feil">Feil passord, prøv igjen.</p>{% endif %}
+    <form method="POST">
+        <div class="felt">
+            <label>Passord</label>
+            <input type="password" name="passord" autofocus required>
+        </div>
+        <button type="submit" class="btn" style="width:100%">Logg inn →</button>
+    </form>
+    <a href="/" style="display:block;text-align:center;margin-top:1rem;opacity:.5">← Tilbake</a>
+</div>
+</body>
+</html>
